@@ -24,7 +24,7 @@ void MainWindow::saveJournal(){const QString dir=QStandardPaths::writableLocatio
 void MainWindow::search(){QSettings settings;settings.setValue("lastCity",m_city->text().trimmed());m_result->clear();m_client->requestCity(m_city->text());}
 void MainWindow::showWeather(const QJsonObject &data,bool cache){
  const auto c=data.value("current").toObject();const auto u=data.value("units").toObject();
- const QString text=QStringLiteral("%1\nТемпература: %2 %3\nОщущается как: %4 %5\nВлажность: %6 %7\nВетер: %8 %9\nКод погоды: %10\nОбновлено: %11\nИсточник: %12")
+ QString text=QStringLiteral("%1\nТемпература: %2 %3\nОщущается как: %4 %5\nВлажность: %6 %7\nВетер: %8 %9\nКод погоды: %10\nОбновлено: %11\nИсточник: %12")
  .arg(data.value("city").toString()).arg(c.value("temperature_2m").toDouble()).arg(u.value("temperature_2m").toString())
  .arg(c.value("apparent_temperature").toDouble()).arg(u.value("apparent_temperature").toString())
  .arg(c.value("relative_humidity_2m").toInt()).arg(u.value("relative_humidity_2m").toString())
