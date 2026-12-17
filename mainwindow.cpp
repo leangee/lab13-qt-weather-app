@@ -31,5 +31,9 @@ void MainWindow::showWeather(const QJsonObject &data,bool cache){
  .arg(c.value("relative_humidity_2m").toInt()).arg(u.value("relative_humidity_2m").toString())
  .arg(c.value("wind_speed_10m").toDouble()).arg(u.value("wind_speed_10m").toString())
  .arg(c.value("weather_code").toInt()).arg(data.value("updated").toString()).arg(cache?QStringLiteral("кэш"):QStringLiteral("сеть"));
+ const int code=c.value("weather_code").toInt();
+ QString description=QStringLiteral("Неизвестное состояние");
+ if(code==0) description=QStringLiteral("Ясно"); else if(code<=3) description=QStringLiteral("Переменная облачность"); else if(code==45||code==48) description=QStringLiteral("Туман"); else if(code>=51&&code<=67) description=QStringLiteral("Морось или дождь"); else if(code>=71&&code<=77) description=QStringLiteral("Снег"); else if(code>=80&&code<=82) description=QStringLiteral("Ливень"); else if(code>=95) description=QStringLiteral("Гроза");
+ text += QStringLiteral("\\nОписание: %1").arg(description);
  m_result->setText(text);log(QStringLiteral("[WEATHER] %1").arg(text.replace('\n'," | ")));
 }
