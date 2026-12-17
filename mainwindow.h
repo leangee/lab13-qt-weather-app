@@ -1,7 +1,7 @@
 #ifndef MAINWINDOW_H
 #define MAINWINDOW_H
 #include <QWidget>
-class QLineEdit;class QLabel;class QTextEdit;class WeatherClient;
+class QJsonObject; class QLineEdit;class QLabel;class QTextEdit;class WeatherClient;
 class MainWindow:public QWidget{Q_OBJECT
 public:explicit MainWindow(QWidget *parent=nullptr);
 private slots:void search();void showWeather(const QJsonObject &data,bool cache);
