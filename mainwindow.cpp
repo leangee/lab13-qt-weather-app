@@ -11,6 +11,7 @@
 #include <QFile>
 #include <QDir>
 #include <QJsonObject>
+#include <QJsonArray>
 MainWindow::MainWindow(QWidget *parent):QWidget(parent){
  setWindowTitle(QStringLiteral("Погода — HTTP и JSON"));resize(650,520);auto *root=new QVBoxLayout(this);
  auto *row=new QHBoxLayout;m_city=new QLineEdit(this);m_city->setPlaceholderText(QStringLiteral("Город"));auto *go=new QPushButton(QStringLiteral("Узнать погоду"),this);auto *cancel=new QPushButton(QStringLiteral("Отмена"),this);row->addWidget(m_city,1);row->addWidget(go);row->addWidget(cancel);root->addLayout(row);
