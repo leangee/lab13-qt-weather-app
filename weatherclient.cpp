@@ -38,7 +38,7 @@ void WeatherClient::requestCity(const QString &city){
  connect(m_reply,&QNetworkReply::finished,this,[this]{
   if(!m_reply)return;auto *reply=m_reply;m_timeout.stop();m_reply=nullptr;
   const auto error=reply->error();const QByteArray body=reply->readAll();const int status=reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();reply->deleteLater();
-  if(error!=QNetworkReply::NoError){QJsonObject cached;if(loadCache(&cached)){emit weatherReady(cached,true);emit status(QStringLiteral("Сеть недоступна: показан кэш"));}else finishError(QStringLiteral("Ошибка сети: %1").arg(error));return;}
+  if(error!=QNetworkReply::NoError){QJsonObject cached;if(loadCache(&cached) && cached.value("city").toString().compare(m_city,Qt::CaseInsensitive)==0){emit weatherReady(cached,true);emit status(QStringLiteral("Сеть недоступна: показан кэш"));}else finishError(QStringLiteral("Ошибка сети: %1").arg(error));return;}
   if(status<200||status>=300){finishError(QStringLiteral("Сервер вернул HTTP %1").arg(status));return;}
   QJsonParseError pe{};auto doc=QJsonDocument::fromJson(body,&pe);if(pe.error!=QJsonParseError::NoError||!doc.isObject()){finishError(QStringLiteral("Некорректный JSON геокодера: %1").arg(pe.errorString()));return;}
   const auto results=doc.object().value("results").toArray();if(results.isEmpty()){finishError(QStringLiteral("Город «%1» не найден").arg(m_city));return;}
@@ -54,7 +54,7 @@ void WeatherClient::requestForecast(double lat,double lon,const QString &city){
  connect(m_reply,&QNetworkReply::finished,this,[this,city]{
   if(!m_reply)return;auto *reply=m_reply;m_timeout.stop();m_reply=nullptr;
   const auto error=reply->error();const QByteArray body=reply->readAll();const int status=reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();reply->deleteLater();
-  if(error!=QNetworkReply::NoError||status<200||status>=300){QJsonObject cache;if(loadCache(&cache)){emit weatherReady(cache,true);emit status(QStringLiteral("Не удалось обновить погоду; показан кэш"));}else finishError(QStringLiteral("Ошибка запроса прогноза: %1").arg(error));return;}
+  if(error!=QNetworkReply::NoError||status<200||status>=300){QJsonObject cache;if(loadCache(&cache) && cache.value("city").toString().compare(city,Qt::CaseInsensitive)==0){emit weatherReady(cache,true);emit status(QStringLiteral("Не удалось обновить погоду; показан кэш"));}else finishError(QStringLiteral("Ошибка запроса прогноза: %1").arg(error));return;}
   QJsonParseError pe{};auto doc=QJsonDocument::fromJson(body,&pe);if(pe.error!=QJsonParseError::NoError||!doc.isObject()){finishError(QStringLiteral("Ошибка разбора JSON: %1").arg(pe.errorString()));return;}
   const auto current=doc.object().value("current").toObject();if(current.isEmpty()){finishError(QStringLiteral("В ответе нет текущей погоды"));return;}
   QJsonObject weather{{"city",city},{"latitude",doc.object().value("latitude")},{"longitude",doc.object().value("longitude")},{"current",current},{"units",doc.object().value("current_units")},{"updated",QDateTime::currentDateTime().toString(Qt::ISODate)}};
